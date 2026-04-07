@@ -127,7 +127,3 @@ if __name__ == "__main__":
     )
     
     print(ref_embeddings.shape)
-    
-    # max_length = tokenizer.model_max_length
-    
-    # input_ids = tokenize_seq()
