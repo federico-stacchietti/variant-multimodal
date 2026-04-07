@@ -10,7 +10,7 @@ WINDOW_SIZE: int = 256
 NUM_BASES: int = WINDOW_SIZE * 2
 NUM_SEQS: int = 1000
 
-FILE_FORMAT: str = "csv"
+FILE_FORMAT: str = "parquet"
 FILE_NAME: str = f"seqs.{FILE_FORMAT}"
 OUTPUT_FOLDER: Path = Path(__file__).resolve().parent / "data"
 OUTPUT_PATH: Path = OUTPUT_FOLDER / FILE_NAME
