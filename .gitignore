@@ -10,5 +10,6 @@ wheels/
 .venv
 
 /co.md
+/mask.md
 *.csv
 *.parquet

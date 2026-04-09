@@ -11,7 +11,7 @@ OUTPUT_FOLDER: Path = Path(__file__).resolve().parent / "data"
 OUTPUT_PATH: Path = OUTPUT_FOLDER / FILE_NAME
 MODEL_NAME: str = "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species"
 MODEL_REVISION: str = "81b29e5786726d891dbf929404ef20adca5b36f1"
-DEFAULT_BATCH_SIZE: int = 8
+DEFAULT_BATCH_SIZE: int = 32
 
 def load_file() -> pl.DataFrame:
     if not OUTPUT_PATH.exists():
@@ -94,6 +94,11 @@ def batched_embeddings(seqs: list[str], batch_size: int, max_length: int | None,
         )
     return torch.cat(all_embeddings, dim=0)
 
+def masked_mean_pool(embeddings: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
+    mask = attention_mask.unsqueeze(-1).float()
+    masked_embeddings = embeddings * mask
+    return masked_embeddings.sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
+        
 if __name__ == "__main__":
     args = parse_args()
     device = select_device(args.device)
