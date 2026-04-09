@@ -13,3 +13,6 @@ wheels/
 /mask.md
 *.csv
 *.parquet
+*.pt
+*.pth
+scripts/test.py
