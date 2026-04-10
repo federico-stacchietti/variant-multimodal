@@ -2,4 +2,5 @@ from datetime import datetime
 
 def get_current_timestamp():
     now = datetime.now()
-    return now.strftime("%H:%M:%S_%d_%m_%Y")
+    return now.strftime("%d-%m-%Y_%H-%M-%S")
+    

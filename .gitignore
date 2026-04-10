@@ -16,3 +16,4 @@ wheels/
 *.pt
 *.pth
 scripts/test.py
+scripts/embeddings/artifacts/**/metadata.json
