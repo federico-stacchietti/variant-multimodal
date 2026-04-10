@@ -120,8 +120,8 @@ def masked_mean_pool(embeddings: torch.Tensor, attention_mask: torch.Tensor) -> 
     masked_embeddings = embeddings * mask
     return masked_embeddings.sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
 
-    
 
+    
 if __name__ == "__main__":
     args = parse_args()
     device = select_device(args.device)
@@ -145,6 +145,7 @@ if __name__ == "__main__":
     seqs = load_file()
     
     ref_seqs = seqs["ref"].head(args.limit).to_list() if args.limit is not None else seqs["ref"].to_list()
+    alt_seqs = seqs["alt"].head(args.limit).to_list() if args.limit is not None else seqs["alt"].to_list()
     print(f"loaded {len(ref_seqs)} sequences from {DATASET_PATH}")
     
     ref_embeddings = batched_embeddings(
@@ -156,4 +157,15 @@ if __name__ == "__main__":
         seq_type="ref",
     )
     
+    alt_embeddings = batched_embeddings(
+        seqs=alt_seqs,
+        batch_size=args.batch_size,
+        max_length=args.max_length,
+        device=device,
+        save_embeddings=True,
+        seq_type="alt",
+    )
+    
+    
     print(ref_embeddings.shape)
+    
