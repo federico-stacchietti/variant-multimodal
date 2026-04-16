@@ -17,3 +17,4 @@ wheels/
 *.pth
 scripts/test.py
 scripts/embeddings/artifacts/**/metadata.json
+scripts/training/artifacts/

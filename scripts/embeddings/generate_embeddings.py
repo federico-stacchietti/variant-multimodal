@@ -3,7 +3,7 @@ import torch
 from pathlib import Path
 import json
 
-from scripts.embeddings.embeddings_io import parse_sequences
+from utils.data_io import parse_sequences
 from scripts.embeddings.configs.base import EmbeddingConfig
   
 def tokenize_seqs(
@@ -69,7 +69,8 @@ def batched_embeddings(
             model=model,
             device=device,
         )
-        all_embeddings.append(batch_embeddings)
+        pooled_embeddings = masked_mean_pool(batch_embeddings, batch_inputs.attention_mask)
+        all_embeddings.append(pooled_embeddings)
         if batch_idx % 10 == 0:
             print(f"Batch: {batch_idx}/{total_batches}")
     print()
