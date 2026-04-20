@@ -23,7 +23,10 @@ def load_training_sequences(
     dataset_folder: Path,
     config: RunConfig,
 ) -> list[str]:
-    dataset_path = dataset_folder / f"{config.dataset.dataset_name}.{config.dataset.dataset_format}"
+    dataset_path = (
+        dataset_folder
+        / f"{config.dataset.dataset_name}.{config.dataset.dataset_format}"
+    )
     seqs_by_type = parse_sequences(
         dataset_path=dataset_path,
         dataset_format=config.dataset.dataset_format,

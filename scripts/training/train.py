@@ -5,24 +5,16 @@ import json
 import random
 from pathlib import Path
 import torch
-from torch.types import Device
 
 from scripts.training.checkpoints import build_run_folder, save_metadata
 from scripts.training.data import build_dataloaders
 from scripts.training.model_io import build_model, load_tokenizer
 from scripts.training.trainer import train
 from utils.misc import get_current_timestamp
+from utils.torch_utils import select_device
+
 
 DATASET_FOLDER: Path = Path(__file__).resolve().parents[1] / "data"
-
-
-def select_device() -> Device:
-    if torch.cuda.is_available():
-        return "cuda"
-    mps = getattr(torch.backends, "mps", None)
-    if bool(mps and mps.is_available()):
-        return "mps"
-    return "cpu"
 
 
 def set_seed(seed: int) -> None:
@@ -54,17 +46,17 @@ def run_training(config_module: str, variant: str = "default") -> dict:
     set_seed(config.training_loop.seed)
     device = select_device()
     timestamp = get_current_timestamp()
-    
+
     dataset_name = config.dataset.dataset_name
     dataset_format = config.dataset.dataset_format
     seq_types = config.dataset.seq_types
-    
+
     task = config.model.task
     init_mode = config.model.init_mode
     model_name = config.model.model_name
     model_backend = config.model.model_backend
     effective_tokenizer_name = config.model.effective_tokenizer_name
-    
+
     mlm_probability = config.training_loop.mlm_probability
     max_length = config.training_loop.max_length
     output_folder = config.training_loop.output_folder

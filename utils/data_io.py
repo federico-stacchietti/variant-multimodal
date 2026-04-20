@@ -2,6 +2,7 @@ import polars as pl
 from pathlib import Path
 from typing import Dict
 
+
 def load_file(
     dataset_path: Path,
     dataset_format: str,
@@ -15,6 +16,7 @@ def load_file(
     else:
         raise ValueError(f"Unsupported file format: {dataset_format}")
 
+
 def parse_sequences(
     dataset_path: Path,
     dataset_format: str,
@@ -22,9 +24,9 @@ def parse_sequences(
 ) -> Dict[str, list[str]]:
     df = load_file(dataset_path=dataset_path, dataset_format=dataset_format)
     seqs = {}
-    
+
     for seq_type in seq_types:
         seqs[seq_type] = df[seq_type].to_list()
-    
+
     print(f"Loaded {len(seqs[seq_types[0]])} sequences from {dataset_path}")
     return seqs

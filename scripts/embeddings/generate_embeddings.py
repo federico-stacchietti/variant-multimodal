@@ -1,11 +1,13 @@
 from transformers import PreTrainedTokenizerBase, PreTrainedModel, BatchEncoding
-import torch
 from pathlib import Path
 import json
+import torch
+from torch.types import Device
 
 from utils.data_io import parse_sequences
 from scripts.embeddings.configs.base import EmbeddingConfig
-  
+
+
 def tokenize_seqs(
     seqs: list[str],
     tokenizer: PreTrainedTokenizerBase,
@@ -20,14 +22,15 @@ def tokenize_seqs(
         tokenizer_kwargs["max_length"] = max_length
     return tokenizer(seqs, **tokenizer_kwargs)
 
+
 def get_outputs(
     inputs: BatchEncoding,
     model: PreTrainedModel,
-    device: torch.device,
+    device: Device,
 ) -> torch.Tensor:
     input_ids = inputs.input_ids.to(device)
     attention_mask = inputs.attention_mask.to(device)
-    
+
     with torch.inference_mode():
         outputs = model(
             input_ids,
@@ -36,10 +39,11 @@ def get_outputs(
             output_hidden_states=True,
             return_dict=True,
         )
-    
-    embeddings = outputs.hidden_states[-1].cpu()   # [B, T, D]
-    
+
+    embeddings = outputs.hidden_states[-1].cpu()  # [B, T, D]
+
     return embeddings
+
 
 def batched_embeddings(
     seqs: list[str],
@@ -47,7 +51,7 @@ def batched_embeddings(
     model: PreTrainedModel,
     batch_size: int,
     max_length: int | None,
-    device: torch.device,
+    device: Device,
     timestamp: str,
     model_name: str,
     current_embeddings_folder: Path,
@@ -69,12 +73,14 @@ def batched_embeddings(
             model=model,
             device=device,
         )
-        pooled_embeddings = masked_mean_pool(batch_embeddings, batch_inputs.attention_mask)
+        pooled_embeddings = masked_mean_pool(
+            batch_embeddings, batch_inputs.attention_mask
+        )
         all_embeddings.append(pooled_embeddings)
         if batch_idx % 10 == 0:
             print(f"Batch: {batch_idx}/{total_batches}")
     print()
-    
+
     pt_payload = {
         "embeddings": all_embeddings,
         "seq_type": seq_type,
@@ -85,8 +91,9 @@ def batched_embeddings(
         "max_length": max_length,
         "run_id": run_id,
     }
-    
+
     torch.save(pt_payload, current_embeddings_folder / f"{seq_type}_embeddings.pt")
+
 
 def masked_mean_pool(
     embeddings: torch.Tensor,
@@ -96,18 +103,20 @@ def masked_mean_pool(
     masked_embeddings = embeddings * mask
     return masked_embeddings.sum(dim=1) / mask.sum(dim=1).clamp(min=1e-9)
 
+
 def combined_embeddings(
     ref_embeddings: torch.Tensor,
     alt_embeddings: torch.Tensor,
 ) -> torch.Tensor:
-    return torch.cat([ref_embeddings, alt_embeddings], dim=1)
+    return torch.cat([ref_embeddings, alt_embeddings], dim=1)  # pyright: ignore[reportPrivateImportUsage]
+
 
 def run_embeddings(
     config: EmbeddingConfig,
     variant: str,
     tokenizer: PreTrainedTokenizerBase,
     model: PreTrainedModel,
-    device: torch.device,
+    device: Device,
     dataset_folder: Path,
     timestamp: str,
     run_id: str,
@@ -118,19 +127,19 @@ def run_embeddings(
     dataset_format: str = config.dataset_format
     batch_size: int = config.batch_size
     seq_types: list[str] = config.seq_types
-    
+
     model_name: str = config.model_name
 
     dataset_path: Path = dataset_folder / f"{dataset_name}.{dataset_format}"
-        
+
     max_length = tokenizer.model_max_length
-    
+
     seqs_dict = parse_sequences(
         dataset_path=dataset_path,
         dataset_format=dataset_format,
         seq_types=seq_types,
     )
-        
+
     with open(current_embeddings_folder / "metadata.json", "w") as f:
         json.dump(json_payload, f, indent=2, sort_keys=True)
         f.write("\n")
@@ -149,4 +158,3 @@ def run_embeddings(
             run_id=run_id,
             seq_type=seq_type,
         )
-

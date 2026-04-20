@@ -13,6 +13,7 @@ def move_batch_to_device(batch: dict, device: Device) -> dict:
         for key, value in batch.items()
     }
 
+
 def train_one_epoch(
     model: PreTrainedModel,
     train_loader: DataLoader,
@@ -36,6 +37,7 @@ def train_one_epoch(
 
     return total_loss / max(len(train_loader), 1)
 
+
 def evaluate(
     model: PreTrainedModel,
     val_loader: DataLoader | None,
@@ -54,6 +56,7 @@ def evaluate(
 
     return total_loss / max(len(val_loader), 1)
 
+
 def build_optimizer(
     model: PreTrainedModel,
     config: RunConfig,
@@ -67,6 +70,7 @@ def build_optimizer(
         )
     else:
         raise ValueError(f"Unknown optimizer: {config.optimizer.optimizer_name}")
+
 
 def train(
     model: PreTrainedModel,

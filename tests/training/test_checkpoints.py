@@ -7,7 +7,9 @@ from transformers import PreTrainedModel, PreTrainedTokenizerBase
 from scripts.training.checkpoints import save_checkpoint
 
 
-def test_save_checkpoint_retries_without_safe_serialization_for_shared_tensor_error(tmp_path):
+def test_save_checkpoint_retries_without_safe_serialization_for_shared_tensor_error(
+    tmp_path,
+):
     model = Mock()
     model.save_pretrained.side_effect = [
         RuntimeError("The weights trying to be saved contained shared tensors"),
@@ -25,9 +27,9 @@ def test_save_checkpoint_retries_without_safe_serialization_for_shared_tensor_er
         epoch=1,
         metrics={"train_loss": 1.23},
     )
-    
+
     assert checkpoint_folder == tmp_path / "checkpoint-epoch-1"
-          
+
     assert model.save_pretrained.call_count == 2
     model.save_pretrained.assert_any_call(checkpoint_folder)
     model.save_pretrained.assert_any_call(

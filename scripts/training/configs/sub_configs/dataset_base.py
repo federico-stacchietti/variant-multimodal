@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class DatasetConfig:
     dataset_name: str

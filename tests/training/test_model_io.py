@@ -7,6 +7,7 @@ from scripts.training.configs.sub_configs.optimizer_base import OptimizerConfig
 from scripts.training.configs.sub_configs.training_loop_base import TrainingLoopConfig
 from scripts.training.model_io import load_hf_config
 
+
 def make_run_config() -> RunConfig:
     return RunConfig(
         dataset=DatasetConfig(
@@ -24,7 +25,8 @@ def make_run_config() -> RunConfig:
         training_loop=TrainingLoopConfig(local_files_only=True),
         optimizer=OptimizerConfig(),
     )
-    
+
+
 def test_load_hf_config_applies_config_overrides(monkeypatch):
     calls = []
 

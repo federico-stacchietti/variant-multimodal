@@ -19,7 +19,6 @@ CONFIGS = {
             num_epochs=1,
             validation_split=0.1,
             max_length=32,
-            
         ),
         optimizer=OptimizerConfig(
             learning_rate=1e-5,

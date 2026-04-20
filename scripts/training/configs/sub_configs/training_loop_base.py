@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+
 @dataclass
 class TrainingLoopConfig:
     checkpoint_path: Path | None = None
@@ -13,4 +14,3 @@ class TrainingLoopConfig:
     seed: int = 42
     local_files_only: bool = False
     output_folder: Path = Path(__file__).resolve().parents[2] / "artifacts"
-        

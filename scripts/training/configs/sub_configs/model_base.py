@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
+
 @dataclass
 class ModelConfig:
     model_name: str
@@ -14,4 +15,3 @@ class ModelConfig:
     @property
     def effective_tokenizer_name(self) -> str:
         return self.tokenizer_name or self.model_name
-    

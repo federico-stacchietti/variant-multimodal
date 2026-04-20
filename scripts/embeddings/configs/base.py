@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class EmbeddingConfig:
     dataset_name: str
@@ -13,4 +14,3 @@ class EmbeddingConfig:
     @property
     def effective_tokenizer_name(self) -> str:
         return self.tokenizer_name or self.model_name
-        

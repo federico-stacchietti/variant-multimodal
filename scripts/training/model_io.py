@@ -67,7 +67,7 @@ def build_model(config: RunConfig, device: Device) -> PreTrainedModel:
         raise ValueError(f"Unsupported task: {config.model.task}")
 
     model = build_hf_masked_lm_model(config)
-    return model.to(device) # type: ignore
+    return model.to(device)  # type: ignore
 
 
 def load_tokenizer_and_model(
