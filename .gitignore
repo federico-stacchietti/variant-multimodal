@@ -7,14 +7,18 @@ wheels/
 *.egg-info
 
 # Virtual environments
-.venv
+.venv/
 
-/co.md
-/mask.md
+# Tools
+.pytest_cache/
+.ruff_cache/
+
+# Data
 *.csv
 *.parquet
 *.pt
 *.pth
-scripts/test.py
-scripts/embeddings/artifacts/**/metadata.json
-scripts/training/artifacts/
+
+# Outputs/artifacts
+src/variant_multimodal/embeddings/artifacts/
+src/variant_multimodal/training/artifacts/

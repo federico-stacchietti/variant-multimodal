@@ -7,7 +7,7 @@ from typing import Any
 import torch
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from scripts.training.configs.run_base import RunConfig
+from variant_multimodal.training.configs.run_base import RunConfig
 
 
 def to_jsonable(value: Any) -> Any:

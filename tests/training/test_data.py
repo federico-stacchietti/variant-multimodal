@@ -1,4 +1,4 @@
-from scripts.training.data import split_sequences
+from variant_multimodal.training.data import split_sequences
 
 
 def test_split_sequence_is_deterministic():

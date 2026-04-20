@@ -1,4 +1,4 @@
-from scripts.embeddings.configs.base import EmbeddingConfig
+from variant_multimodal.embeddings.configs.base import EmbeddingConfig
 
 CONFIGS = {
     "default": EmbeddingConfig(

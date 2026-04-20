@@ -4,7 +4,7 @@ from unittest.mock import Mock
 import torch
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from scripts.training.checkpoints import save_checkpoint
+from variant_multimodal.training.checkpoints import save_checkpoint
 
 
 def test_save_checkpoint_retries_without_safe_serialization_for_shared_tensor_error(

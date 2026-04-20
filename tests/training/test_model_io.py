@@ -1,11 +1,11 @@
 from types import SimpleNamespace
 
-from scripts.training.configs.run_base import RunConfig
-from scripts.training.configs.sub_configs.dataset_base import DatasetConfig
-from scripts.training.configs.sub_configs.model_base import ModelConfig
-from scripts.training.configs.sub_configs.optimizer_base import OptimizerConfig
-from scripts.training.configs.sub_configs.training_loop_base import TrainingLoopConfig
-from scripts.training.model_io import load_hf_config
+from variant_multimodal.training.configs.run_base import RunConfig
+from variant_multimodal.training.configs.sub_configs.dataset_base import DatasetConfig
+from variant_multimodal.training.configs.sub_configs.model_base import ModelConfig
+from variant_multimodal.training.configs.sub_configs.optimizer_base import OptimizerConfig
+from variant_multimodal.training.configs.sub_configs.training_loop_base import TrainingLoopConfig
+from variant_multimodal.training.model_io import load_hf_config
 
 
 def make_run_config() -> RunConfig:
@@ -38,7 +38,7 @@ def test_load_hf_config_applies_config_overrides(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "scripts.training.model_io.AutoConfig.from_pretrained",
+        "variant_multimodal.training.model_io.AutoConfig.from_pretrained",
         dummy_from_pretrained,
     )
 
