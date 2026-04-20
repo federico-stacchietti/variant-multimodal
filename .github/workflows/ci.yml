@@ -1,0 +1,30 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies (no CUDA torch)
+        run: uv sync --locked --dev --no-install-package torch
+
+      - name: Install CPU torch
+        run: uv pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Run tests
+        run: uv run pytest
