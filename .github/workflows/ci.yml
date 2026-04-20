@@ -20,11 +20,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies (no CUDA torch)
-        run: uv sync --locked --dev --no-install-package torch
+      - name: Create virtual environment
+        run: uv venv --python 3.12
 
       - name: Install CPU torch
         run: uv pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
 
+      - name: Install test dependencies
+        run: uv pip install einops polars "transformers<5" pytest
+
       - name: Run tests
-        run: uv run pytest
+        run: uv run --no-sync pytest
