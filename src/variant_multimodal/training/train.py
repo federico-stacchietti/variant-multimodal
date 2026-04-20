@@ -6,15 +6,14 @@ import random
 from pathlib import Path
 import torch
 
-from scripts.training.checkpoints import build_run_folder, save_metadata
-from scripts.training.data import build_dataloaders
-from scripts.training.model_io import build_model, load_tokenizer
-from scripts.training.trainer import train
-from utils.misc import get_current_timestamp
-from utils.torch_utils import select_device
+from variant_multimodal.training.checkpoints import build_run_folder, save_metadata
+from variant_multimodal.training.data import build_dataloaders
+from variant_multimodal.training.model_io import build_model, load_tokenizer
+from variant_multimodal.training.trainer import train
+from variant_multimodal.utils.misc import get_current_timestamp
+from variant_multimodal.utils.torch_utils import select_device
 
-
-DATASET_FOLDER: Path = Path(__file__).resolve().parents[1] / "data"
+DATASET_FOLDER: Path = Path(__file__).resolve().parents[3] / "data"
 
 
 def set_seed(seed: int) -> None:
@@ -37,7 +36,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_config(config_module: str, variant: str):
-    module = importlib.import_module(f"scripts.training.configs.{config_module}")
+    module = importlib.import_module(f"variant_multimodal.training.configs.{config_module}")
     return module.CONFIGS[variant]
 
 
@@ -112,4 +111,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # main()
+    print(DATASET_FOLDER)

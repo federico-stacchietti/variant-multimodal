@@ -4,8 +4,8 @@ from pathlib import Path
 from torch.utils.data import DataLoader, Dataset
 from transformers import DataCollatorForLanguageModeling, PreTrainedTokenizerBase
 
-from scripts.training.configs.run_base import RunConfig
-from utils.data_io import parse_sequences
+from variant_multimodal.training.configs.run_base import RunConfig
+from variant_multimodal.utils.data_io import parse_sequences
 
 
 class SequenceDataset(Dataset):

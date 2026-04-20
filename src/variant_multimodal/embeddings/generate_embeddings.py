@@ -4,8 +4,8 @@ import json
 import torch
 from torch.types import Device
 
-from utils.data_io import parse_sequences
-from scripts.embeddings.configs.base import EmbeddingConfig
+from variant_multimodal.utils.data_io import parse_sequences
+from variant_multimodal.embeddings.configs.base import EmbeddingConfig
 
 
 def tokenize_seqs(

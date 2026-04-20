@@ -3,8 +3,8 @@ from torch.types import Device
 from torch.utils.data import DataLoader
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
-from scripts.training.checkpoints import save_checkpoint
-from scripts.training.configs.run_base import RunConfig
+from variant_multimodal.training.checkpoints import save_checkpoint
+from variant_multimodal.training.configs.run_base import RunConfig
 
 
 def move_batch_to_device(batch: dict, device: Device) -> dict:

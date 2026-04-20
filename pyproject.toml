@@ -25,5 +25,27 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = ["src"]
 testpaths = ["tests"]
+
+[project.scripts]
+train = "variant_multimodal.training.train:main"
+embed = "variant_multimodal.embeddings.load_embeddings:main"
+
+[tool.basedpyright]
+extraPaths = ["src"]
+typeCheckingMode = "basic"
+reportPrivateImportUsage = "none"
+exclude = [
+    ".venv",
+    "**/__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+]
+
+[tool.uv]
+package = true
+
+[build-system]
+requires = ["uv_build>=0.9.5,<0.10.0"]
+build-backend = "uv_build"

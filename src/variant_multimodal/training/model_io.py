@@ -10,7 +10,7 @@ from transformers import (
     PreTrainedTokenizerBase,
 )
 
-from scripts.training.configs.run_base import RunConfig
+from variant_multimodal.training.configs.run_base import RunConfig
 
 
 def load_tokenizer(

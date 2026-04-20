@@ -4,15 +4,16 @@ from pathlib import Path
 import hashlib
 import json
 
-from utils.misc import get_current_timestamp
-from scripts.embeddings.embeddings_io import (
+from variant_multimodal.embeddings.embeddings_io import (
     load_tokenizer_and_model,
     build_folders,
     find_existing_run,
     load_run,
 )
-from scripts.embeddings.generate_embeddings import run_embeddings
-from utils.torch_utils import select_device
+from variant_multimodal.embeddings.generate_embeddings import run_embeddings
+from variant_multimodal.utils.torch_utils import select_device
+from variant_multimodal.utils.misc import get_current_timestamp
+
 
 DATASET_FOLDER: Path = Path(__file__).resolve().parents[1] / "data"
 EMBEDDINGS_FOLDER: Path = Path(__file__).resolve().parent / "artifacts"
@@ -31,7 +32,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_config(config_module: str, variant: str):
-    module = importlib.import_module(f"scripts.embeddings.configs.{config_module}")
+    module = importlib.import_module(f"variant_multimodal.embeddings.configs.{config_module}")
     return module.CONFIGS[variant]
 
 
