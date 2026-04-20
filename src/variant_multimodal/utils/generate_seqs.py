@@ -12,7 +12,7 @@ NUM_SEQS: int = 1000
 
 FILE_FORMAT: str = "parquet"
 FILE_NAME: str = f"seqs2.{FILE_FORMAT}"
-OUTPUT_FOLDER: Path = Path(__file__).resolve().parents[1] / "scripts" / "data"
+OUTPUT_FOLDER: Path = Path(__file__).resolve().parents[3] / "data"
 OUTPUT_PATH: Path = OUTPUT_FOLDER / FILE_NAME
 
 

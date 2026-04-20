@@ -15,7 +15,7 @@ from variant_multimodal.utils.torch_utils import select_device
 from variant_multimodal.utils.misc import get_current_timestamp
 
 
-DATASET_FOLDER: Path = Path(__file__).resolve().parents[1] / "data"
+DATASET_FOLDER: Path = Path(__file__).resolve().parents[3] / "data"
 EMBEDDINGS_FOLDER: Path = Path(__file__).resolve().parent / "artifacts"
 
 
