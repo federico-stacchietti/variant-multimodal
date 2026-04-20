@@ -4,8 +4,8 @@ import importlib
 import json
 import random
 from pathlib import Path
-
 import torch
+from torch.types import Device
 
 from scripts.training.checkpoints import build_run_folder, save_metadata
 from scripts.training.data import build_dataloaders
@@ -16,13 +16,13 @@ from utils.misc import get_current_timestamp
 DATASET_FOLDER: Path = Path(__file__).resolve().parents[1] / "data"
 
 
-def select_device() -> torch.device:
+def select_device() -> Device:
     if torch.cuda.is_available():
-        return torch.device("cuda")
+        return "cuda"
     mps = getattr(torch.backends, "mps", None)
     if bool(mps and mps.is_available()):
-        return torch.device("mps")
-    return torch.device("cpu")
+        return "mps"
+    return "cpu"
 
 
 def set_seed(seed: int) -> None:

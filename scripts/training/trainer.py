@@ -1,4 +1,5 @@
 import torch
+from torch.types import Device
 from torch.utils.data import DataLoader
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
@@ -6,7 +7,7 @@ from scripts.training.checkpoints import save_checkpoint
 from scripts.training.configs.run_base import RunConfig
 
 
-def move_batch_to_device(batch: dict, device: torch.device) -> dict:
+def move_batch_to_device(batch: dict, device: Device) -> dict:
     return {
         key: value.to(device) if hasattr(value, "to") else value
         for key, value in batch.items()
@@ -16,7 +17,7 @@ def train_one_epoch(
     model: PreTrainedModel,
     train_loader: DataLoader,
     optimizer: torch.optim.Optimizer,
-    device: torch.device,
+    device: Device,
 ) -> float:
     model.train()
     total_loss = 0.0
@@ -38,7 +39,7 @@ def train_one_epoch(
 def evaluate(
     model: PreTrainedModel,
     val_loader: DataLoader | None,
-    device: torch.device,
+    device: Device,
 ) -> float | None:
     if val_loader is None:
         return None
@@ -73,7 +74,7 @@ def train(
     train_loader: DataLoader,
     val_loader: DataLoader | None,
     config: RunConfig,
-    device: torch.device,
+    device: Device,
     run_folder,
 ) -> dict:
     optimizer = build_optimizer(model=model, config=config)

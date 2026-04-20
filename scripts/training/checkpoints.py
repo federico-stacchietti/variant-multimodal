@@ -62,7 +62,12 @@ def save_checkpoint(
 ) -> Path:
     checkpoint_folder = run_folder / f"checkpoint-epoch-{epoch}"
     os.makedirs(checkpoint_folder, exist_ok=True)
-    model.save_pretrained(checkpoint_folder)
+    try:
+        model.save_pretrained(checkpoint_folder)
+    except RuntimeError as error:
+        if "shared tensors" not in str(error):
+            raise
+        model.save_pretrained(checkpoint_folder, safe_serialization=False)
     tokenizer.save_pretrained(checkpoint_folder)
     torch.save(
         {
