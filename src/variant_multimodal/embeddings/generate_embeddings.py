@@ -40,7 +40,7 @@ def get_outputs(
             return_dict=True,
         )
 
-    embeddings = outputs.hidden_states[-1].cpu() 
+    embeddings = outputs.hidden_states[-1].cpu()
 
     return embeddings
 
