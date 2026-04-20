@@ -32,7 +32,9 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_config(config_module: str, variant: str):
-    module = importlib.import_module(f"variant_multimodal.embeddings.configs.{config_module}")
+    module = importlib.import_module(
+        f"variant_multimodal.embeddings.configs.{config_module}"
+    )
     return module.CONFIGS[variant]
 
 
