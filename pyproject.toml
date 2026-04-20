@@ -22,7 +22,6 @@ explicit = true
 [dependency-groups]
 dev = [
     "pytest>=9.0.3",
-    "ruff>=0.15.11",
 ]
 
 [tool.pytest.ini_options]
@@ -32,6 +31,7 @@ testpaths = ["tests"]
 [project.scripts]
 train = "variant_multimodal.training.train:main"
 embed = "variant_multimodal.embeddings.load_embeddings:main"
+make_seqs = "variant_multimodal.utils.generate_seqs:main"
 
 [tool.basedpyright]
 extraPaths = ["src"]

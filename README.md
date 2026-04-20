@@ -21,7 +21,13 @@ The local environment uses CUDA PyTorch. CI installs CPU PyTorch for fast tests.
 
 ## Data
 
-Default configs expect:
+For now dummy sequences (ref/alt) can be generated with:
+
+```bash
+uv run make_seqs
+```
+
+Dataset are in data/, for example:
 
 ```text
 data/seqs.parquet
