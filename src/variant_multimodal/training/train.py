@@ -3,7 +3,6 @@ import hashlib
 import importlib
 import json
 import random
-from pathlib import Path
 import torch
 
 from variant_multimodal.training.checkpoints import build_run_folder, save_metadata
@@ -12,8 +11,6 @@ from variant_multimodal.training.model_io import build_model, load_tokenizer
 from variant_multimodal.training.trainer import train
 from variant_multimodal.utils.misc import get_current_timestamp
 from variant_multimodal.utils.torch_utils import select_device
-
-DATASET_FOLDER: Path = Path(__file__).resolve().parents[3] / "data"
 
 
 def set_seed(seed: int) -> None:
@@ -49,7 +46,6 @@ def run_training(config_module: str, variant: str = "default") -> dict:
     timestamp = get_current_timestamp()
 
     dataset_name = config.dataset.dataset_name
-    dataset_format = config.dataset.dataset_format
     seq_types = config.dataset.seq_types
 
     task = config.model.task
@@ -62,14 +58,13 @@ def run_training(config_module: str, variant: str = "default") -> dict:
     max_length = config.training_loop.max_length
     output_folder = config.training_loop.output_folder
 
-    dataset_path = DATASET_FOLDER / f"{dataset_name}.{dataset_format}"
     hash_payload = {
         "task": task,
         "init_mode": init_mode,
         "model_backend": model_backend,
         "model_name": model_name,
         "tokenizer_name": effective_tokenizer_name,
-        "dataset_path": str(dataset_path),
+        "dataset_name": dataset_name,
         "seq_types": seq_types,
         "mlm_probability": mlm_probability,
         "max_length": max_length,
@@ -79,7 +74,6 @@ def run_training(config_module: str, variant: str = "default") -> dict:
     print(f"Loading tokenizer: {effective_tokenizer_name}")
     tokenizer = load_tokenizer(config)
     train_loader, val_loader = build_dataloaders(
-        dataset_folder=DATASET_FOLDER,
         tokenizer=tokenizer,
         config=config,
     )

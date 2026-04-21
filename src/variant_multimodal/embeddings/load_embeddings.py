@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib
 import json
 
+from variant_multimodal.data.loader import get_processed_dataset_root_from_parts
 from variant_multimodal.embeddings.embeddings_io import (
     load_tokenizer_and_model,
     build_folders,
@@ -15,7 +16,6 @@ from variant_multimodal.utils.torch_utils import select_device
 from variant_multimodal.utils.misc import get_current_timestamp
 
 
-DATASET_FOLDER: Path = Path(__file__).resolve().parents[3] / "data"
 EMBEDDINGS_FOLDER: Path = Path(__file__).resolve().parent / "artifacts"
 
 
@@ -42,7 +42,9 @@ def load_or_generate_embeddings(config_module: str, variant: str = "default") ->
     config = load_config(config_module, variant)
 
     dataset_name: str = config.dataset_name
-    dataset_format: str = config.dataset_format
+    dataset_identifier: str = config.dataset_identifier
+    processed_format: str = config.processed_format
+    raw_format: str = config.raw_format
     batch_size: int = config.batch_size
     seq_types: list[str] = config.seq_types
 
@@ -62,13 +64,20 @@ def load_or_generate_embeddings(config_module: str, variant: str = "default") ->
         local_files_only=local_files_only,
     )
 
-    dataset_path: Path = DATASET_FOLDER / f"{dataset_name}.{dataset_format}"
+    processed_dataset_root = get_processed_dataset_root_from_parts(
+        dataset_name=dataset_name,
+        identifier=dataset_identifier,
+    )
     max_length = tokenizer.model_max_length
 
     hash_payload = {
         "model_name": model_name,
         "tokenizer_name": tokenizer_name,
-        "dataset_path": str(dataset_path),
+        "dataset_name": dataset_name,
+        "dataset_identifier": dataset_identifier,
+        "processed_dataset_root": str(processed_dataset_root),
+        "processed_format": processed_format,
+        "raw_format": raw_format,
         "seq_types": seq_types,
         "max_length": max_length,
     }
@@ -109,7 +118,6 @@ def load_or_generate_embeddings(config_module: str, variant: str = "default") ->
         tokenizer=tokenizer,
         model=model,
         device=device,
-        dataset_folder=DATASET_FOLDER,
         timestamp=timestamp,
         run_id=run_id,
         current_embeddings_folder=current_embeddings_folder,

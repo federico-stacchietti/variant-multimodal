@@ -12,8 +12,9 @@ CONFIGS = {
     "default": RunConfig(
         dataset=DatasetConfig(
             dataset_name="seqs",
-            dataset_format="parquet",
+            processed_format="hf",
             seq_types=["ref"],
+            identifier="default",
         ),
         model=ModelConfig(
             model_name="InstaDeepAI/nucleotide-transformer-v2-50m-multi-species",

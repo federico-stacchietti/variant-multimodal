@@ -4,7 +4,7 @@ import json
 import torch
 from torch.types import Device
 
-from variant_multimodal.utils.data_io import parse_sequences
+from variant_multimodal.data.loader import load_dataset_by_name
 from variant_multimodal.embeddings.configs.base import EmbeddingConfig
 
 
@@ -117,28 +117,29 @@ def run_embeddings(
     tokenizer: PreTrainedTokenizerBase,
     model: PreTrainedModel,
     device: Device,
-    dataset_folder: Path,
     timestamp: str,
     run_id: str,
     current_embeddings_folder: Path,
     json_payload: dict,
 ):
     dataset_name: str = config.dataset_name
-    dataset_format: str = config.dataset_format
+    dataset_identifier: str = config.dataset_identifier
+    processed_format: str = config.processed_format
+    raw_format: str = config.raw_format
     batch_size: int = config.batch_size
     seq_types: list[str] = config.seq_types
 
     model_name: str = config.model_name
 
-    dataset_path: Path = dataset_folder / f"{dataset_name}.{dataset_format}"
-
     max_length = tokenizer.model_max_length
 
-    seqs_dict = parse_sequences(
-        dataset_path=dataset_path,
-        dataset_format=dataset_format,
-        seq_types=seq_types,
+    dataset = load_dataset_by_name(
+        dataset_name=dataset_name,
+        identifier=dataset_identifier,
+        processed_format=processed_format,
+        raw_format=raw_format,
     )
+    seqs_dict = {seq_type: dataset[seq_type] for seq_type in seq_types}
 
     with open(current_embeddings_folder / "metadata.json", "w") as f:
         json.dump(json_payload, f, indent=2, sort_keys=True)

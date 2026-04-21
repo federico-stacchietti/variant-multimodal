@@ -19,6 +19,7 @@ wheels/
 *.parquet
 *.pt
 *.pth
+dataset_store/*
 
 # Outputs/artifacts
 src/variant_multimodal/embeddings/artifacts/

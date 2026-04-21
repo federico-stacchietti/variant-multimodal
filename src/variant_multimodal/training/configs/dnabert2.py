@@ -12,8 +12,9 @@ CONFIGS = {
     "default": RunConfig(
         dataset=DatasetConfig(
             dataset_name="seqs",
-            dataset_format="parquet",
+            processed_format="parquet",
             seq_types=["ref"],
+            identifier="default",
         ),
         model=ModelConfig(
             model_name="zhihan1996/DNABERT-2-117M",

@@ -1,41 +1,113 @@
 import random
-from pathlib import Path
+from typing import cast
 
-from torch.utils.data import DataLoader, Dataset
+from datasets import Dataset as HFDataset
+from torch.utils.data import DataLoader, Dataset as TorchDataset
 from transformers import DataCollatorForLanguageModeling, PreTrainedTokenizerBase
 
+from variant_multimodal.data.loader import get_processed_dataset_root, load_dataset
+from variant_multimodal.data.tokenization import get_or_create_tokenized_datasets
 from variant_multimodal.training.configs.run_base import RunConfig
-from variant_multimodal.utils.data_io import parse_sequences
 
 
-class SequenceDataset(Dataset):
-    def __init__(self, seqs: list[str]) -> None:
-        self.seqs = seqs
+def split_hf_dataset(
+    dataset: HFDataset,
+    validation_split: float,
+    seed: int,
+) -> tuple[HFDataset, HFDataset | None]:
+    if not 0 <= validation_split < 1:
+        raise ValueError(f"validation_split must be in [0, 1), got {validation_split}")
 
-    def __len__(self) -> int:
-        return len(self.seqs)
+    if validation_split == 0:
+        return dataset, None
 
-    def __getitem__(self, index: int) -> str:
-        return self.seqs[index]
+    split = dataset.train_test_split(
+        test_size=validation_split,
+        seed=seed,
+    )
+    return split["train"], split["test"]
 
 
-def load_training_sequences(
-    dataset_folder: Path,
+def build_tokenized_bundle_payload(
     config: RunConfig,
-) -> list[str]:
-    dataset_path = (
-        dataset_folder
-        / f"{config.dataset.dataset_name}.{config.dataset.dataset_format}"
+    text_column: str,
+) -> dict[str, str | int | None]:
+    return {
+        "dataset_name": config.dataset.dataset_name,
+        "identifier": config.dataset.identifier,
+        "text_column": text_column,
+        "tokenizer_name": config.model.effective_tokenizer_name,
+        "max_length": config.training_loop.max_length,
+        "task": config.model.task,
+        "validation_split": config.training_loop.validation_split,
+        "seed": config.training_loop.seed,
+    }
+
+
+def build_dataloaders(
+    tokenizer: PreTrainedTokenizerBase,
+    config: RunConfig,
+) -> tuple[DataLoader, DataLoader | None]:
+    if config.model.task != "masked_lm":
+        raise ValueError(f"Unsupported task: {config.model.task}")
+
+    if len(config.dataset.seq_types) != 1:
+        raise ValueError("Training currently supports exactly one seq_type")
+
+    dataset = load_dataset(
+        dataset_name=config.dataset.dataset_name,
+        config=config,
     )
-    seqs_by_type = parse_sequences(
-        dataset_path=dataset_path,
-        dataset_format=config.dataset.dataset_format,
-        seq_types=config.dataset.seq_types,
+
+    train_dataset, val_dataset = split_hf_dataset(
+        dataset=dataset,
+        validation_split=config.training_loop.validation_split,
+        seed=config.training_loop.seed,
     )
-    seqs: list[str] = []
-    for seq_type in config.dataset.seq_types:
-        seqs.extend(seqs_by_type[seq_type])
-    return seqs
+
+    text_column = config.dataset.seq_types[0]
+    processed_dataset_root = get_processed_dataset_root(config)
+
+    train_dataset, val_tokenized = get_or_create_tokenized_datasets(
+        train_dataset=train_dataset,
+        val_dataset=val_dataset,
+        tokenizer=tokenizer,
+        text_column=text_column,
+        max_length=config.training_loop.max_length,
+        processed_dataset_root=processed_dataset_root,
+        cache_payload=build_tokenized_bundle_payload(config, text_column),
+        save_to_cache=config.dataset.cache_tokenized,
+    )
+    train_dataset = train_dataset.with_format("torch")
+    if val_tokenized is not None:
+        val_tokenized = val_tokenized.with_format("torch")
+
+    collate = build_mlm_collator(
+        tokenizer=tokenizer,
+        mlm_probability=config.training_loop.mlm_probability,
+    )
+
+    train_dataset = cast(TorchDataset, train_dataset)
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=config.training_loop.batch_size,
+        shuffle=True,
+        collate_fn=collate,
+        num_workers=config.training_loop.num_workers,
+    )
+
+    val_loader = None
+    if val_tokenized is not None:
+        val_tokenized = cast(TorchDataset, val_tokenized)
+        val_loader = DataLoader(
+            val_tokenized,
+            batch_size=config.training_loop.batch_size,
+            shuffle=False,
+            collate_fn=collate,
+            num_workers=config.training_loop.num_workers,
+        )
+
+    return train_loader, val_loader
 
 
 def split_sequences(
@@ -57,69 +129,10 @@ def split_sequences(
 def build_mlm_collator(
     tokenizer: PreTrainedTokenizerBase,
     mlm_probability: float,
-    max_length: int | None,
 ):
-    def tokenize_examples(examples: list[str]):
-        tokenizer_kwargs = {
-            "return_tensors": "pt",
-            "padding": True,
-            "truncation": True,
-        }
-        if max_length is not None:
-            tokenizer_kwargs["max_length"] = max_length
-        return tokenizer(examples, **tokenizer_kwargs)
-
-    mlm_collator = DataCollatorForLanguageModeling(
+    return DataCollatorForLanguageModeling(
         tokenizer=tokenizer,
         mlm=True,
         mlm_probability=mlm_probability,
         return_tensors="pt",
     )
-
-    def collate(examples: list[str]):
-        tokenized = tokenize_examples(examples)
-        features = [
-            {key: value[index] for key, value in tokenized.items()}
-            for index in range(len(examples))
-        ]
-        return mlm_collator(features)
-
-    return collate
-
-
-def build_dataloaders(
-    dataset_folder: Path,
-    tokenizer: PreTrainedTokenizerBase,
-    config: RunConfig,
-) -> tuple[DataLoader, DataLoader | None]:
-    if config.model.task != "masked_lm":
-        raise ValueError(f"Unsupported task: {config.model.task}")
-
-    seqs = load_training_sequences(dataset_folder=dataset_folder, config=config)
-    train_seqs, val_seqs = split_sequences(
-        seqs=seqs,
-        validation_split=config.training_loop.validation_split,
-        seed=config.training_loop.seed,
-    )
-    collate = build_mlm_collator(
-        tokenizer=tokenizer,
-        mlm_probability=config.training_loop.mlm_probability,
-        max_length=config.training_loop.max_length,
-    )
-    train_loader = DataLoader(
-        SequenceDataset(train_seqs),
-        batch_size=config.training_loop.batch_size,
-        shuffle=True,
-        collate_fn=collate,
-        num_workers=config.training_loop.num_workers,
-    )
-    val_loader = None
-    if val_seqs:
-        val_loader = DataLoader(
-            SequenceDataset(val_seqs),
-            batch_size=config.training_loop.batch_size,
-            shuffle=False,
-            collate_fn=collate,
-            num_workers=config.training_loop.num_workers,
-        )
-    return train_loader, val_loader
