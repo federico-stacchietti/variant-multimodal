@@ -59,7 +59,9 @@ def get_or_create_tokenized_datasets(
             get_tokenized_split_path(existing_bundle_path, "train")
         )
         val_path = get_tokenized_split_path(existing_bundle_path, "validation")
-        cached_val = load_cached_tokenized_dataset(val_path) if val_path.is_dir() else None
+        cached_val = (
+            load_cached_tokenized_dataset(val_path) if val_path.is_dir() else None
+        )
         return cached_train, cached_val
 
     tokenized_train = tokenize_dataset(
@@ -83,7 +85,9 @@ def get_or_create_tokenized_datasets(
             payload=cache_payload,
         )
         bundle_path.parent.mkdir(parents=True, exist_ok=True)
-        tokenized_train.save_to_disk(str(get_tokenized_split_path(bundle_path, "train")))
+        tokenized_train.save_to_disk(
+            str(get_tokenized_split_path(bundle_path, "train"))
+        )
         if tokenized_val is not None:
             tokenized_val.save_to_disk(
                 str(get_tokenized_split_path(bundle_path, "validation"))
