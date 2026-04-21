@@ -31,7 +31,7 @@ def split_hf_dataset(
 def build_tokenized_bundle_payload(
     config: RunConfig,
     text_column: str,
-) -> dict[str, str | int | None]:
+) -> dict[str, str | int | float | None]:
     return {
         "dataset_name": config.dataset.dataset_name,
         "identifier": config.dataset.identifier,
