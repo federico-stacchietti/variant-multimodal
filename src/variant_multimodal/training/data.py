@@ -3,7 +3,11 @@ from typing import cast
 
 from datasets import Dataset as HFDataset
 from torch.utils.data import DataLoader, Dataset as TorchDataset
-from transformers import DataCollatorForLanguageModeling, PreTrainedTokenizerBase
+from transformers import (
+    PreTrainedTokenizerBase,
+    DataCollatorForLanguageModeling,
+    DataCollatorWithPadding,
+)
 
 from variant_multimodal.data.loader import get_processed_dataset_root, load_dataset
 from variant_multimodal.data.tokenization import get_or_create_tokenized_datasets
@@ -32,7 +36,7 @@ def build_tokenized_bundle_payload(
     config: RunConfig,
     text_column: str,
 ) -> dict[str, str | int | float | None]:
-    return {
+    payload = {
         "dataset_name": config.dataset.dataset_name,
         "identifier": config.dataset.identifier,
         "text_column": text_column,
@@ -42,15 +46,15 @@ def build_tokenized_bundle_payload(
         "validation_split": config.training_loop.validation_split,
         "seed": config.training_loop.seed,
     }
+    if config.model.task == "sequence_classification":
+        payload["label_column"] = config.dataset.label_column
+    return payload
 
 
 def build_dataloaders(
     tokenizer: PreTrainedTokenizerBase,
     config: RunConfig,
 ) -> tuple[DataLoader, DataLoader | None]:
-    if config.model.task != "masked_lm":
-        raise ValueError(f"Unsupported task: {config.model.task}")
-
     if len(config.dataset.seq_types) != 1:
         raise ValueError("Training currently supports exactly one seq_type")
 
@@ -65,27 +69,36 @@ def build_dataloaders(
         seed=config.training_loop.seed,
     )
 
-    text_column = config.dataset.seq_types[0]
+    text_column = config.dataset.text_column
     processed_dataset_root = get_processed_dataset_root(config)
 
     train_dataset, val_tokenized = get_or_create_tokenized_datasets(
         train_dataset=train_dataset,
         val_dataset=val_dataset,
         tokenizer=tokenizer,
+        task=config.model.task,
         text_column=text_column,
         max_length=config.training_loop.max_length,
         processed_dataset_root=processed_dataset_root,
         cache_payload=build_tokenized_bundle_payload(config, text_column),
         save_to_cache=config.dataset.cache_tokenized,
+        label_column=config.dataset.label_column
+        if config.model.task == "sequence_classification"
+        else None,
     )
     train_dataset = train_dataset.with_format("torch")
     if val_tokenized is not None:
         val_tokenized = val_tokenized.with_format("torch")
 
-    collate = build_mlm_collator(
-        tokenizer=tokenizer,
-        mlm_probability=config.training_loop.mlm_probability,
-    )
+    if config.model.task == "sequence_classification":
+        collate = build_classification_collator(tokenizer=tokenizer)
+    elif config.model.task == "masked_lm":
+        collate = build_mlm_collator(
+            tokenizer=tokenizer,
+            mlm_probability=config.training_loop.mlm_probability,
+        )
+    else:
+        raise ValueError(f"Unsupported task: {config.model.task}")
 
     train_dataset = cast(TorchDataset, train_dataset)
     train_loader = DataLoader(
@@ -124,6 +137,15 @@ def split_sequences(
     if val_size == 0:
         return shuffled, []
     return shuffled[val_size:], shuffled[:val_size]
+
+
+def build_classification_collator(
+    tokenizer: PreTrainedTokenizerBase,
+):
+    return DataCollatorWithPadding(
+        tokenizer=tokenizer,
+        return_tensors="pt",
+    )
 
 
 def build_mlm_collator(

@@ -12,12 +12,12 @@ from variant_multimodal.data.cache import (
 )
 
 
-def tokenize_dataset(
+def tokenize_mlm_dataset(
     dataset: Dataset,
     tokenizer: PreTrainedTokenizerBase,
     text_column: str,
     max_length: int | None,
-):
+) -> Dataset:
     def tokenize_function(examples):
         tokenizer_kwargs: dict[str, Any] = {
             "truncation": True,
@@ -33,6 +33,35 @@ def tokenize_dataset(
     )
 
 
+def tokenize_sequence_classification_dataset(
+    dataset: Dataset,
+    tokenizer: PreTrainedTokenizerBase,
+    text_column: str,
+    label_column: str,
+    max_length: int | None,
+) -> Dataset:
+    def tokenize_function(examples):
+        tokenizer_kwargs: dict[str, Any] = {
+            "truncation": True,
+        }
+        if max_length is not None:
+            tokenizer_kwargs["max_length"] = max_length
+
+        tokenized = tokenizer(examples[text_column], **tokenizer_kwargs)
+        tokenized["labels"] = examples[label_column]
+        return tokenized
+
+    columns_to_remove = [
+        column for column in dataset.column_names if column != label_column
+    ]
+
+    return dataset.map(
+        tokenize_function,
+        batched=True,
+        remove_columns=columns_to_remove,
+    )
+
+
 def load_cached_tokenized_dataset(dataset_path: Path) -> Dataset:
     dataset = load_from_disk(str(dataset_path))
     if isinstance(dataset, DatasetDict):
@@ -44,11 +73,13 @@ def get_or_create_tokenized_datasets(
     train_dataset: Dataset,
     val_dataset: Dataset | None,
     tokenizer: PreTrainedTokenizerBase,
+    task: str,
     text_column: str,
     max_length: int | None,
     processed_dataset_root: Path,
     cache_payload: dict[str, Any],
     save_to_cache: bool,
+    label_column: str | None = None,
 ) -> tuple[Dataset, Dataset | None]:
     existing_bundle_path = find_existing_tokenized_bundle_cache_path(
         processed_dataset_root=processed_dataset_root,
@@ -64,20 +95,47 @@ def get_or_create_tokenized_datasets(
         )
         return cached_train, cached_val
 
-    tokenized_train = tokenize_dataset(
-        dataset=train_dataset,
-        tokenizer=tokenizer,
-        text_column=text_column,
-        max_length=max_length,
-    )
-    tokenized_val = None
-    if val_dataset is not None:
-        tokenized_val = tokenize_dataset(
-            dataset=val_dataset,
+    if task == "masked_lm":
+        tokenized_train = tokenize_mlm_dataset(
+            dataset=train_dataset,
             tokenizer=tokenizer,
             text_column=text_column,
             max_length=max_length,
         )
+    elif task == "sequence_classification":
+        if label_column is None:
+            raise ValueError("label_column is required for sequence_classification")
+
+        tokenized_train = tokenize_sequence_classification_dataset(
+            dataset=train_dataset,
+            tokenizer=tokenizer,
+            text_column=text_column,
+            max_length=max_length,
+            label_column=label_column,
+        )
+    else:
+        raise ValueError(f"Unknown task: {task}")
+
+    tokenized_val = None
+    if val_dataset is not None:
+        if task == "masked_lm":
+            tokenized_val = tokenize_mlm_dataset(
+                dataset=val_dataset,
+                tokenizer=tokenizer,
+                text_column=text_column,
+                max_length=max_length,
+            )
+        elif task == "sequence_classification":
+            if label_column is None:
+                raise ValueError("label_column is required for sequence_classification")
+
+            tokenized_val = tokenize_sequence_classification_dataset(
+                dataset=val_dataset,
+                tokenizer=tokenizer,
+                text_column=text_column,
+                max_length=max_length,
+                label_column=label_column,
+            )
 
     if save_to_cache:
         bundle_path = build_tokenized_bundle_cache_path(

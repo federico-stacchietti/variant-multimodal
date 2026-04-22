@@ -32,7 +32,8 @@ testpaths = ["tests"]
 [project.scripts]
 train = "variant_multimodal.training.train:main"
 embed = "variant_multimodal.embeddings.load_embeddings:main"
-make_seqs = "variant_multimodal.utils.generate_seqs:main"
+make_seqs = "variant_multimodal.utils.generate_seqs:generate_seqs"
+make_class = "variant_multimodal.utils.generate_seqs:generate_classification_seqs"
 
 [tool.basedpyright]
 extraPaths = ["src"]
