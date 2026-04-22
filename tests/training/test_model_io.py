@@ -18,6 +18,7 @@ def make_run_config() -> RunConfig:
             dataset_name="seqs",
             processed_format="parquet",
             seq_types=["ref"],
+            text_column="ref",
         ),
         model=ModelConfig(
             model_name="test/model",
