@@ -2,6 +2,7 @@ import torch
 from torch.types import Device
 from torch.utils.data import DataLoader
 from transformers import PreTrainedModel, PreTrainedTokenizerBase
+from pathlib import Path
 
 from variant_multimodal.training.checkpoints import save_checkpoint
 from variant_multimodal.training.configs.run_base import RunConfig
@@ -79,7 +80,7 @@ def train(
     val_loader: DataLoader | None,
     config: RunConfig,
     device: Device,
-    run_folder,
+    run_folder: Path,
 ) -> dict:
     optimizer = build_optimizer(model=model, config=config)
 

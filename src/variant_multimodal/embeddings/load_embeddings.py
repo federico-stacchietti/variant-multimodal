@@ -16,9 +16,6 @@ from variant_multimodal.utils.torch_utils import select_device
 from variant_multimodal.utils.misc import get_current_timestamp
 
 
-EMBEDDINGS_FOLDER: Path = Path(__file__).resolve().parent / "artifacts"
-
-
 def build_run_id(hash_payload: dict, length: int = 8) -> str:
     raw = json.dumps(hash_payload, sort_keys=True).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:length]
@@ -47,6 +44,7 @@ def load_or_generate_embeddings(config_module: str, variant: str = "default") ->
     raw_format: str = config.raw_format
     batch_size: int = config.batch_size
     seq_types: list[str] = config.seq_types
+    embeddings_folder : Path = config.embeddings_folder
 
     tokenizer_name: str = config.effective_tokenizer_name
     model_name: str = config.model_name
@@ -85,7 +83,7 @@ def load_or_generate_embeddings(config_module: str, variant: str = "default") ->
     run_id = build_run_id(hash_payload=hash_payload)
 
     existing_run_folder = find_existing_run(
-        embeddings_folder=EMBEDDINGS_FOLDER,
+        embeddings_folder=embeddings_folder,
         model_name=model_name,
         run_id=run_id,
         seq_types=seq_types,

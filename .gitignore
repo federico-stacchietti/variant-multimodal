@@ -22,5 +22,7 @@ wheels/
 dataset_store/*
 
 # Outputs/artifacts
-src/variant_multimodal/embeddings/artifacts/
-src/variant_multimodal/training/artifacts/
+output
+artifacts
+
+*_TODO.md

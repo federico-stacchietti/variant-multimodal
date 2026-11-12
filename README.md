@@ -27,10 +27,10 @@ For now dummy sequences (ref/alt) can be generated with:
 uv run make_seqs
 ```
 
-Dataset are in data/, for example:
+Dataset are in `dataset_store/`, for example:
 
 ```text
-data/seqs.parquet
+dataset_store/seqs.parquet
 ```
 
 Training uses the `ref` column (for now). Embedding generation uses `ref` and `alt`.

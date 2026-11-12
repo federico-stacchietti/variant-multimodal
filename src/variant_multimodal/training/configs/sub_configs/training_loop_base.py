@@ -13,4 +13,4 @@ class TrainingLoopConfig:
     num_workers: int = 0
     seed: int = 42
     local_files_only: bool = False
-    output_folder: Path = Path(__file__).resolve().parents[2] / "artifacts"
+    output_folder: Path = Path(__file__).resolve().parents[5] / "artifacts"

@@ -12,8 +12,10 @@ CONFIGS = {
     "default": RunConfig(
         dataset=DatasetConfig(
             dataset_name="seqs",
-            processed_format="parquet",
+            processed_format="hf",
+            # processed_format="parquet",
             seq_types=["ref"],
+            text_column="ref",
             identifier="default",
         ),
         model=ModelConfig(
