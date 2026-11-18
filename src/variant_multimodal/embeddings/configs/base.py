@@ -12,7 +12,7 @@ class EmbeddingConfig:
     tokenizer_name: str | None = None
     batch_size: int = 32
     local_files_only: bool = False
-    embeddings_folder: Path = Path(__file__).resolve().parent[4] / "artifacts"
+    embeddings_folder: Path = Path(__file__).resolve().parents[4] / "artifacts"
 
     @property
     def effective_tokenizer_name(self) -> str:

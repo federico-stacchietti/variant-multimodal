@@ -44,7 +44,7 @@ def load_or_generate_embeddings(config_module: str, variant: str = "default") ->
     raw_format: str = config.raw_format
     batch_size: int = config.batch_size
     seq_types: list[str] = config.seq_types
-    embeddings_folder : Path = config.embeddings_folder
+    embeddings_folder: Path = config.embeddings_folder
 
     tokenizer_name: str = config.effective_tokenizer_name
     model_name: str = config.model_name
@@ -104,7 +104,7 @@ def load_or_generate_embeddings(config_module: str, variant: str = "default") ->
     }
 
     current_embeddings_folder, run_id = build_folders(
-        embeddings_folder=EMBEDDINGS_FOLDER,
+        embeddings_folder=embeddings_folder,
         model_name=model_name,
         timestamp=timestamp,
         run_id=run_id,
@@ -129,7 +129,7 @@ def main():
     args = parse_args()
     variant = args.variant
     loaded = load_or_generate_embeddings(args.config, variant)
-    print(f"Loaded embeddings from: {loaded['run_folder']}")
+    print(f"Loaded/generated embeddings from: {loaded['run_folder']}")
 
 
 if __name__ == "__main__":
