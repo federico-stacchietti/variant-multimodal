@@ -62,10 +62,26 @@ def get_sequences_from_gnomad(args) -> None:
     import subprocess
 
     REPO_ID = args.hf_dir
-    subprocess.run(
-        ["hf", "download", f"{REPO_ID}", "--repo-type", "dataset"], check=True
+    result = subprocess.run(
+        ["hf", "download", f"{REPO_ID}", "--repo-type", "dataset"],
+        check=True,
+        capture_output=True,
+        text=True,
     )
-
+    data_path = result.stdout.strip()
+    if args.filter == "initial8M":
+        2+2
+        # read data_path/pathogenic/..., 
+        # select columns of interest
+        # in ALT sequence remove bars TT|A|CC ?
+        # add column pathogenic with a 1 everywhere
+        # for file in data_path/snps
+            # read polars and select columns of interest
+            # select lines where last column contains promoter, UTR, miRNA, but not CDS
+            # in ALT sequence remove bars TT|A|CC ?
+            # add column pathogenic with a 0 everywhere
+            # append vertically with previous dataframe  
+        # save as a local parquet in repo?
 
 def main():
     import argparse
@@ -81,6 +97,7 @@ def main():
 
     gnomad = subparsers.add_parser("gnomad")
     gnomad.add_argument("--hf-dir", default="leokim-l/ncDNA_sequences")
+    gnomad.add_argument("--filter", choices=["initial8M"], default="initial8M")
     gnomad.set_defaults(func=get_sequences_from_gnomad)
 
     args = parser.parse_args()
