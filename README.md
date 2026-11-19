@@ -21,13 +21,24 @@ The local environment uses CUDA PyTorch. CI installs CPU PyTorch for fast tests.
 
 ## Data
 
-For now dummy sequences (ref/alt) can be generated with:
+Sequences can be downloaded with (`leokim-l/ncDNA_sequences` is the default argument)
 
 ```bash
-uv run make_seqs
+uv run get-seqs gnomad [--hf-dir leokim-l/ncDNA_sequences]
 ```
+This uses the Python package `huggingface_hub` in the background, which needs to be installed separately. Internally, it is called via its `hf` [CLI](https://huggingface.co/docs/huggingface_hub/guides/cli). Before running this you will need to authenticate via
+```bash
+hf auth login
+```
+with the appropriate token is in place.
 
-Dataset are in `dataset_store/`, for example:
+Dummy sequences (ref/alt) can be generated with:
+
+```bash
+uv run get-seqs random
+uv run get-seqs rand-class # for classification
+```
+These will be located in `dataset_store/`, for example:
 
 ```text
 dataset_store/seqs.parquet
