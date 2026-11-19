@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import polars as pl
 import random
 from pathlib import Path
@@ -11,11 +13,14 @@ NUM_BASES: int = WINDOW_SIZE * 2
 NUM_SEQS: int = 1000
 
 FILE_FORMAT: str = "parquet"
-OUTPUT_FOLDER: Path = Path(__file__).resolve().parents[3] / "dataset_store" / "raw_files"
+OUTPUT_FOLDER: Path = (
+    Path(__file__).resolve().parents[3] / "dataset_store" / "raw_files"
+)
 
 os.makedirs(OUTPUT_FOLDER, exist_ok=True)
 
-def generate_seqs() -> None:
+
+def generate_seqs(args) -> None:
     rng = random.Random(SEED)
     rows = []
     for _ in range(NUM_SEQS):
@@ -33,7 +38,7 @@ def generate_seqs() -> None:
         df.write_csv(output_path)
 
 
-def generate_classification_seqs() -> None:
+def generate_classification_seqs(args) -> None:
     rng = random.Random(SEED)
     rows = []
     for _ in range(NUM_SEQS):
@@ -51,3 +56,36 @@ def generate_classification_seqs() -> None:
         df.write_parquet(output_path)
     else:
         df.write_csv(output_path)
+
+
+def get_sequences_from_gnomad(args) -> None:
+    import subprocess
+
+    REPO_ID = args.hf_dir
+    subprocess.run(
+        ["hf", "download", f"{REPO_ID}", "--repo-type", "dataset"], check=True
+    )
+
+
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    random = subparsers.add_parser("random")
+    random.set_defaults(func=generate_seqs)
+
+    random_classification = subparsers.add_parser("rand-class")
+    random_classification.set_defaults(func=generate_classification_seqs)
+
+    gnomad = subparsers.add_parser("gnomad")
+    gnomad.add_argument("--hf-dir", default="leokim-l/ncDNA_sequences")
+    gnomad.set_defaults(func=get_sequences_from_gnomad)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
