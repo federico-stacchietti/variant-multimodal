@@ -68,20 +68,34 @@ def get_sequences_from_gnomad(args) -> None:
         capture_output=True,
         text=True,
     )
-    data_path = result.stdout.strip()
+    data_path = Path(result.stdout.strip())
     if args.filter == "initial8M":
-        2+2
-        # read data_path/pathogenic/..., 
-        # select columns of interest
-        # in ALT sequence remove bars TT|A|CC ?
-        # add column pathogenic with a 1 everywhere
-        # for file in data_path/snps
-            # read polars and select columns of interest
-            # select lines where last column contains promoter, UTR, miRNA, but not CDS
-            # in ALT sequence remove bars TT|A|CC ?
-            # add column pathogenic with a 0 everywhere
-            # append vertically with previous dataframe  
+        # read data_path/pathogenic/...,
+        all_sequences = (
+            pl.read_parquet(data_path / "pathogenic" / "pathogenic_sequences.parquet")
+            # .select(["annotations", "alt_sequence"])
+            .select(["alt_sequence"])
+            .with_columns(pl.col("alt_sequence").str.replace_all("|", ""))
+            .with_columns(pl.lit(True).alias("pathogenic"))
+        )
+        for chr_seqs in (data_path / "snps").glob("*.parquet"):
+            df = (
+                pl.read_parquet(chr_seqs)
+                .select(["annotations", "alt_sequence"])
+                # select lines where last column contains promoter, UTR, miRNA, but not CDS
+                .filter(~pl.col("annotations").str.contains("CDS"))
+                .filter(~pl.col("annotations").str.contains("enhancer"))
+                .select("alt_sequence")
+                .with_columns(pl.col("alt_sequence").str.replace_all(r"\|", ""))
+                .with_columns(pl.lit(False).alias("pathogenic"))
+            )
+            # append vertically with previous dataframe
+            all_sequences = pl.concat([all_sequences, df], how="vertical")
+
+        output_path = OUTPUT_FOLDER / f"local_seqs.parquet"
         # save as a local parquet in repo?
+        all_sequences.write_parquet(output_path)
+
 
 def main():
     import argparse
