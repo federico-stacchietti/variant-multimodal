@@ -75,7 +75,7 @@ def get_sequences_from_gnomad(args) -> None:
             pl.read_parquet(data_path / "pathogenic" / "pathogenic_sequences.parquet")
             # .select(["annotations", "alt_sequence"])
             .select(["alt_sequence"])
-            .with_columns(pl.col("alt_sequence").str.replace_all("|", ""))
+            .with_columns(pl.col("alt_sequence").str.replace_all(r"\|", ""))
             .with_columns(pl.lit(True).alias("pathogenic"))
         )
         for chr_seqs in (data_path / "snps").glob("*.parquet"):
